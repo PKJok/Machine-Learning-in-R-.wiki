@@ -73,7 +73,71 @@ Used for predicting **continuous values** (e.g., temperature, salary, weight)
 ---
 # Purpose of `summaryFunction` in `trainControl()` #
 
+The `summaryFunction` argument in R's `trainControl()` (from the `caret` package) specifies how model performance is summarized during resampling (e.g., cross-validation) and hyperparameter tuning. It determines which metrics are calculated and optimized.
 
+## Uses of `summaryFunction`
+- Override default metrics (e.g., use `F1 score` instead of `Accuracy` for imbalanced data.
+
+- It computes multiple metrics (e.g., `Precision` , `Recall`, `AUC`) simultaneously.
+
+## Used functions of `summaryFunction`
+- `defaultSummary`
+   It is default for most models. It calculates metrics like Accuracy/Kappa for classification and RMSE/R2 for regresssion problems.
+
+- `twoClassSummary`
+   It is used for **binary classification** with probabilities. It calculates multiple metrice like ROC, Sensitivity, Specificity.
+
+- `multiClassSummary`
+   It is used for multiple-class classification. It calculates metrice like LogLoss, AUC, Accuracy, etc. 
+
+- `prSummary`
+   It is used during imbalanced classification. It calculates metrices like Precision, Recall and F1.  
+
+---
+Example: Binary Classification of `iris dataset` in `traincControl()` with `summaryFunction` argument
+
+library(tidyverse)
+library(caret)
+
+data(iris)
+
+
+str(iris)
+unique(iris$Species)
+
+## binarize the iris dataset ##
+iris_binary<- iris%>%
+  filter(!Species == "virginica")%>%
+  droplevels()
+
+## see the levels ##
+unique(iris_binary$Species)
+
+## standarize the predictions ##
+preproc <- preProcess(iris_binary[,-5], method = c("center","scale"))
+
+iris_binary_scaled<-iris_binary
+iris_binary_scaled[, 1:4] <- predict(preproc, iris_binary[, -5])
+
+head(iris_binary_scaled)
+
+
+ctrl<- trainControl(
+  method = "cv",
+  summaryFunction = twoClassSummary,  # Calculates ROC, Sens, Spec
+  classProbs = TRUE, savePredictions = TRUE                  # Required for AUC
+)
+
+
+model <- train(
+  Species ~ ., 
+  data = iris_binary,
+  method = "glm",
+  metric = "ROC",                    # Optimize this metric
+  trControl = ctrl
+)
+
+summary(model)
 
 
 
