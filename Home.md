@@ -94,7 +94,7 @@ The `summaryFunction` argument in R's `trainControl()` (from the `caret` package
    It is used during imbalanced classification. It calculates metrices like Precision, Recall and F1.  
 
 ---
-Example: Binary Classification of `iris dataset` in `traincControl()` with `summaryFunction` argument
+## Example: Binary Classification of `iris dataset` in `trainControl()` with `summaryFunction` argument ##
 
 library(tidyverse)
 library(caret)
