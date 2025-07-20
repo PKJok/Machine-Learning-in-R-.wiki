@@ -98,36 +98,32 @@ Example: Binary Classification of `iris dataset` in `traincControl()` with `summ
 
 library(tidyverse)
 library(caret)
-
+### load the dataset ###
 data(iris)
-
 
 str(iris)
 unique(iris$Species)
 
-## binarize the iris dataset ##
+### binarize the iris dataset ###
 iris_binary<- iris%>%
   filter(!Species == "virginica")%>%
   droplevels()
 
-## see the levels ##
+### see the levels ###
 unique(iris_binary$Species)
 
-## standarize the predictions ##
+### standarize the predictions ###
 preproc <- preProcess(iris_binary[,-5], method = c("center","scale"))
-
 iris_binary_scaled<-iris_binary
 iris_binary_scaled[, 1:4] <- predict(preproc, iris_binary[, -5])
-
 head(iris_binary_scaled)
 
-
+## Use summaryFunction argument for binaryclassification ##
 ctrl<- trainControl(
   method = "cv",
   summaryFunction = twoClassSummary,  # Calculates ROC, Sens, Spec
   classProbs = TRUE, savePredictions = TRUE                  # Required for AUC
 )
-
 
 model <- train(
   Species ~ ., 
